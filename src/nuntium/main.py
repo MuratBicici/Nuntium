@@ -23,12 +23,12 @@ def place(screen: QRect) -> tuple[QRect, dict]:
 
 
 class Nuntium(Module):
-    defaults: ClassVar[dict] = {"shortcut": "ctrl+alt+n"}
+    defaults: ClassVar[dict] = {"shortcut": "ctrl+alt+n", "count": True, "cards": "center"}
 
     def __init__(self, qt, manifest=None, folder=HERE, host=None, source=None, pictures=None) -> None:
         super().__init__(qt, manifest or Manifest.load(HERE / "module.json"), folder, host=host)
         self.inbox = Inbox(self.i18n, module_root(self.manifest.id) / "pictures", source=source, pictures=pictures)
-        self.cards = Cards({"theme": self.theme, "i18n": self.i18n})  # for the other modules in the same host (see cards.py)
+        self.cards = Cards({"theme": self.theme, "i18n": self.i18n}, side=lambda: self.settings.get("cards"))  # for the other modules in the same host (see cards.py)
 
     def context(self):
         return {"inbox": self.inbox, "nuntium": self}

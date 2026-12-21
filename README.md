@@ -13,6 +13,14 @@ The first time, Windows may ask whether programs may read the notifications (Set
 
 Open it from its tray icon, with Ctrl+Alt+N, or with `nuntium --show`.
 
+## Settings and updates
+
+The number beside the bell, and where the cards appear. Alone, the settings also hold the shortcut, the language, the look of the ium family (dark or light, the wallpaper's colours or your
+own) and the updates; inside Corium those last two are in Corium's settings.
+
+An installed Nuntium looks once a day on GitHub for a new version and changes over while its window is closed. The settings can turn that into a question, or off.
+It is a plain download: nothing about you or your computer is sent. Run from source, it looks for nothing.
+
 ## Development
 
     py -3.12 -m venv .venv

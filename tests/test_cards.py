@@ -22,6 +22,7 @@ def test_cards_hang_under_the_top_of_the_screen():
     screen = QRect(0, 36, 1707, 1031)
     assert cards_area(screen, 1) == QRect((1707 - 460) // 2, 42, 460, 98)
     assert cards_area(screen, 3).height() == 3 * 94 + 4
+    assert cards_area(screen, 1, "left").left() == 6 and cards_area(screen, 1, "right").right() == 1707 - 6 - 1  # the setting
 
 
 def test_cards_come_act_and_go(tmp_path):

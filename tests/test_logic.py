@@ -157,7 +157,7 @@ def test_every_text_exists_in_every_language():
     assert all(set(texts) == keys for texts in languages.values())
     qml = "".join(p.read_text(encoding="utf-8") for p in (HERE / "qml").glob("*.qml"))
     python = (HERE / "inbox.py").read_text(encoding="utf-8")
-    assert {k for k in keys - {"_name", "tray_open"} if f"t.{k}" not in qml and f'"{k}"' not in python} == set()
+    assert {k for k in keys - {"_name", "tray_open", "place_left", "place_center", "place_right"} if f"t.{k}" not in qml and f'"{k}"' not in python} == set()
 
 
 def test_manifest():

@@ -25,9 +25,10 @@ HERE = Path(__file__).resolve().parent
 WIDTH, CARD, GAP, MOST = 460, 86, 8, 4  # a card's height with the gap under it; at most four at once, the oldest go first
 
 
-def cards_area(screen: QRect, count: int) -> QRect:
+def cards_area(screen: QRect, count: int, side: str = "center") -> QRect:
     height = max(1, count) * (CARD + GAP) + 4
-    return QRect(screen.left() + (screen.width() - WIDTH) // 2, screen.top() + 6, WIDTH, height)
+    left = {"left": 6, "right": screen.width() - WIDTH - 6}.get(side, (screen.width() - WIDTH) // 2)
+    return QRect(screen.left() + left, screen.top() + 6, WIDTH, height)
 
 
 def clean(card: dict) -> dict:
@@ -81,9 +82,9 @@ class CardList(QAbstractListModel):
 class Cards(QObject):
     acted = Signal(str, str)  # card key, action id
 
-    def __init__(self, context: dict[str, object]) -> None:
+    def __init__(self, context: dict[str, object], side=lambda: "center") -> None:
         super().__init__()
-        self._context = context
+        self._context, self._side = context, side
         self.model = CardList()
         self._engine: QQmlEngine | None = None
         self._component: QQmlComponent | None = None
@@ -160,7 +161,7 @@ class Cards(QObject):
 
     def _fit(self) -> None:
         if self.window is not None and self.model.rows:
-            self.window.setGeometry(cards_area(self._screen(), len(self.model.rows)))
+            self.window.setGeometry(cards_area(self._screen(), len(self.model.rows), self._side()))
 
     def close_now(self) -> None:
         window, component, engine = self.window, self._component, self._engine

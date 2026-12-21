@@ -288,16 +288,20 @@ Item {
             }
         }
 
-        Column {  // ---------- settings ----------
-            x: 20; y: 16; width: parent.width - 40; spacing: 14
+        SettingsPage {  // ---------- settings ----------
+            id: settingsPage
+            objectName: "settingsPage"
+            x: 20; y: 16; width: parent.width - 40; height: parent.height - 32; settingsCorner: 18
             opacity: root.panel ? 1 : 0; visible: opacity > 0
             Behavior on opacity { NumberAnimation { duration: 160 } }
-            Item {
-                width: parent.width; height: 38
-                Button { objectName: "backButton"; path: root.paths.back; onPressed: { root.panel = ""; root.forceActiveFocus() } }
-                Label { x: 50; anchors.verticalCenter: parent.verticalCenter; text: root.t.settings; font { pixelSize: 21; weight: Font.Bold } }
+            onBack: { root.panel = ""; root.forceActiveFocus() }
+            backButton: Button { path: root.paths.back; onPressed: settingsPage.back() }
+            SettingsGroup {
+                visible: system.hosted  // the bell and the other modules are there only inside a host
+                title: root.t.title
+                SettingSwitch { key: "count"; text: root.t.bell_count }
+                SettingChoice { key: "cards"; text: root.t.cards_place; hint: root.t.cards_hint; options: ["left", "center", "right"].map(k => ({ id: k, name: root.t["place_" + k] })) }
             }
-            GeneralSettings { width: parent.width }
         }
     }
 

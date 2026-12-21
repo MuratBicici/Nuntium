@@ -26,7 +26,7 @@ Item {
         id: badge
         objectName: "count"
         anchors { left: glyph.right; leftMargin: 4; verticalCenter: parent.verticalCenter }
-        visible: inbox.count > 0 && !inbox.quiet
+        visible: settings.values.count && inbox.count > 0 && !inbox.quiet
         width: Math.max(18, number.implicitWidth + 10); height: 18; radius: 9
         color: Qt.rgba(theme.colors.accent.r, theme.colors.accent.g, theme.colors.accent.b, 0.22)
         Label { id: number; anchors.centerIn: parent; text: inbox.count > 99 ? "99+" : inbox.count; font.pixelSize: 11; color: theme.colors.accent }

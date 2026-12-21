@@ -11,5 +11,11 @@
   "yesterday": "dün {time}",
   "collapse": "Topla",
   "n_notes": "{n} bildirim",
-  "tray_open": "Aç"
+  "tray_open": "Aç",
+  "bell_count": "Zilin yanında sayı",
+  "cards_place": "ium kartları nerede çıksın",
+  "cards_hint": "Örneğin Kalendium'un sayacı dolunca.",
+  "place_left": "Solda",
+  "place_center": "Ortada",
+  "place_right": "Sağda"
 }

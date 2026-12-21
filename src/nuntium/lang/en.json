@@ -11,5 +11,11 @@
   "yesterday": "yesterday {time}",
   "collapse": "Collapse",
   "n_notes": "{n} notifications",
-  "tray_open": "Open"
+  "tray_open": "Open",
+  "bell_count": "The number beside the bell",
+  "cards_place": "Where the cards of ium modules appear",
+  "cards_hint": "Such as Kalendium's when a timer is up.",
+  "place_left": "Left",
+  "place_center": "Middle",
+  "place_right": "Right"
 }
