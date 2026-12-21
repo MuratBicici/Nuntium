@@ -1,0 +1,15 @@
+{
+  "_name": "English",
+  "title": "Notifications",
+  "quiet": "Do not disturb",
+  "clear": "Clear",
+  "nothing": "That's all, nothing new",
+  "not_allowed": "Windows does not let programs read the notifications. You can allow it in Settings > Privacy & security > Notifications.",
+  "cannot_read": "The notifications could not be read.",
+  "now": "now",
+  "minutes_ago": "{n} min",
+  "yesterday": "yesterday {time}",
+  "collapse": "Collapse",
+  "n_notes": "{n} notifications",
+  "tray_open": "Open"
+}

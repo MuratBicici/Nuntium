@@ -1,0 +1,15 @@
+{
+  "_name": "Türkçe",
+  "title": "Bildirimler",
+  "quiet": "Rahatsız etme",
+  "clear": "Temizle",
+  "nothing": "Hepsi bu kadar, yeni bildirim yok",
+  "not_allowed": "Windows programların bildirimleri okumasına izin vermiyor. Ayarlar > Gizlilik ve güvenlik > Bildirimler'den açabilirsin.",
+  "cannot_read": "Bildirimler okunamadı.",
+  "now": "şimdi",
+  "minutes_ago": "{n} dk",
+  "yesterday": "dün {time}",
+  "collapse": "Topla",
+  "n_notes": "{n} bildirim",
+  "tray_open": "Aç"
+}

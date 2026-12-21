@@ -1,0 +1,11 @@
+{
+  "id": "nuntium",
+  "name": "Nuntium",
+  "version": "0.1.0",
+  "engine": "0.2.1",
+  "icon": "icon.png",
+  "summary": { "en": "The notifications of Windows in a panel, and Do Not Disturb", "tr": "Windows bildirimleri bir panelde, ve rahatsız etme" },
+  "commands": ["show", "settings"],
+  "entry": "nuntium.main:Nuntium",
+  "bar": [{ "id": "bell", "qml": "qml/BarBell.qml", "capsule": "right", "order": 30 }]
+}

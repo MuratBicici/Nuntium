@@ -1,0 +1,40 @@
+[build-system]
+requires = ["setuptools>=75"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "nuntium"
+version = "0.1.0"
+description = "The notifications of Windows in a panel, Do Not Disturb, and cards for the other modules"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Murat Emre Biçici" }]
+requires-python = ">=3.12"
+dependencies = [
+    "iumkit>=0.2.1,<0.3",
+    "PySide6-Essentials>=6.8",
+    "comtypes>=1.4; sys_platform == 'win32'",
+    "winrt-runtime>=3.2,<4; sys_platform == 'win32'",
+    "winrt-Windows.Foundation>=3.2,<4; sys_platform == 'win32'",
+    "winrt-Windows.Foundation.Collections>=3.2,<4; sys_platform == 'win32'",
+    "winrt-Windows.ApplicationModel>=3.2,<4; sys_platform == 'win32'",
+    "winrt-Windows.Data.Xml.Dom>=3.2,<4; sys_platform == 'win32'",
+    "winrt-Windows.UI.Notifications>=3.2,<4; sys_platform == 'win32'",
+    "winrt-Windows.UI.Notifications.Management>=3.2,<4; sys_platform == 'win32'",
+]
+
+[project.optional-dependencies]
+dev = ["pytest", "ruff", "pyinstaller"]
+
+[project.gui-scripts]
+nuntium = "nuntium.main:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+nuntium = ["module.json", "icon.png", "qml/*.qml", "lang/*.json"]
+
+[tool.ruff]
+line-length = 180
