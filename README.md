@@ -13,6 +13,12 @@ The first time, Windows may ask whether programs may read the notifications (Set
 
 Open it from its tray icon, with Ctrl+Alt+N, or with `nuntium --show`.
 
+## Installing it
+
+Windows 10 (1809) or later, 64-bit. With [Corium](https://github.com/MuratBicici/Corium), add Nuntium from Corium's list; that is the smallest download.
+On its own: download `Nuntium-<version>-setup.exe` from the latest release and open it; no administrator rights are needed.
+The files are not signed, so Windows may say that it does not know the publisher. The portable zip runs from any folder and keeps its data there.
+
 ## Settings and updates
 
 The number beside the bell, and where the cards appear. Alone, the settings also hold the shortcut, the language, the look of the ium family (dark or light, the wallpaper's colours or your
