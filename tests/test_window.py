@@ -39,7 +39,7 @@ def test_the_panel(tmp_path):
                 yield from tree(child)
 
         center = FakeCenter([note(1, "D", "Discord", "Kaan", "akşam giriyor muyuz?", ago=70), note(2, "D", "Discord", "Kaan", "yeni AE2", ago=400),
-                             note(3, "S", "Steam", "İndirme tamamlandı", ago=5400)])
+                             note(3, "S", "Steam " + "çok uzun bir ad " * 8, "İndirme tamamlandı", ago=5400)])
         module = Nuntium(app, host=Host(), source=lambda: center, pictures=NoPictures())
         module.handle("show")
         events(1.4)
@@ -53,6 +53,9 @@ def test_the_panel(tmp_path):
         click(named("groupToggle")[0])  # Discord opens
         events(1.0)
         result["open_cards"] = len(named("noteCard"))
+        steam = next(n for n in named("groupName") if n.property("text").startswith("Steam"))
+        tools = steam.parentItem().childItems()[-1]
+        result["name_ends_before_the_tools"] = steam.property("truncated") and steam.x() + steam.width() <= tools.x()
         card = lambda key: next(c for c in named("noteCard") if c.parentItem().property("key") == key)
         click(card("note:2"), Qt.MouseButton.MiddleButton)  # the second Discord card slides away
         events(0.8)
@@ -74,6 +77,7 @@ def test_the_panel(tmp_path):
     assert result["warnings"] == [], result["warnings"]
     assert result["groups"] == 2 and result["cards"] == 2 and result["count"] == "3", result
     assert result["open_cards"] == 3, result
+    assert result["name_ends_before_the_tools"], result
     assert result["quiet"]
     assert result["done"] == [["remove", [2]], ["open", 1], ["remove", [1]]], result
     assert result["closed"]

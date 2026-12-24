@@ -146,7 +146,7 @@ Item {
                 Label { width: 300; horizontalAlignment: Text.AlignHCenter; wrapMode: Text.Wrap; dim: true; font.pixelSize: 13; text: inbox.message || root.t.nothing }
             }
 
-            Edges { flick: list }
+            Edges { flick: list; width: list.width - 13 }  // as wide as the cards: at the card's edge it would stick out of the round corner
             ListView {
                 id: list
                 objectName: "list"
@@ -185,10 +185,12 @@ Item {
                         Crisp { id: appIcon; x: 6; y: 12; size: 20; source: row.model.icon }
                         Glyph { anchors.centerIn: appIcon; visible: !appIcon.painted; path: root.paths.bell; ink: root.c.accent }
                         Label {
+                            objectName: "groupName"
                             anchors { left: appIcon.right; leftMargin: 9; verticalCenter: appIcon.verticalCenter }
-                            width: Math.min(implicitWidth, 220); elide: Text.ElideRight; text: row.model.name; dim: true; font.pixelSize: 13
+                            width: Math.min(implicitWidth, tools.x - x - (row.model.count > 1 ? 0 : 6)); elide: Text.ElideRight; text: row.model.name; dim: true; font.pixelSize: 13
                         }
                         Row {
+                            id: tools; objectName: "groupTools"
                             anchors { right: parent.right; rightMargin: 4; verticalCenter: appIcon.verticalCenter }
                             spacing: 4
                             Rectangle {
