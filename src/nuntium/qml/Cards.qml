@@ -61,7 +61,7 @@ Window {
                             anchors.centerIn: parent; visible: !slot.icon; text: slot.glyph || "•"; color: cardsWindow.c.base
                             font { family: "Yu Gothic UI"; pixelSize: 23; weight: Font.Bold }
                         }
-                        Image { anchors.centerIn: parent; visible: slot.icon !== ""; width: 28; height: 28; source: slot.icon; sourceSize: Qt.size(64, 64); mipmap: true }
+                        Crisp { anchors.centerIn: parent; visible: slot.icon !== ""; size: 28; source: slot.icon }
                         SequentialAnimation on scale {
                             running: slot.busy; loops: Animation.Infinite
                             onRunningChanged: if (!running) mark.scale = 1

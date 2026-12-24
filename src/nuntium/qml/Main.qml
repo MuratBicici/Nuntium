@@ -47,13 +47,11 @@ Item {
     Timer { interval: 15000; repeat: true; running: root.active; onTriggered: root.now = Date.now() / 1000 }
 
     // A line drawing from a path, as SVG: sharp at every scale
-    component Glyph: Image {
+    component Glyph: Crisp {
         property string path
         property color ink: root.c.text
-        property real size: 16
-        width: size; height: size
-        sourceSize: Qt.size(Math.ceil(size * Screen.devicePixelRatio), Math.ceil(size * Screen.devicePixelRatio))
-        source: "data:image/svg+xml;utf8," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="' + path
+        size: 16
+        source: !path ? "" : "data:image/svg+xml;utf8," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="' + path
             + '" fill="none" stroke="' + String(Qt.rgba(ink.r, ink.g, ink.b, 1)) + '" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>')
     }
     // A picture with round corners
@@ -89,7 +87,7 @@ Item {
         bell: "M12 4 C8.7 4 6.75 6.5 6.75 9.75 V12.5 C6.75 14.4 5.9 15.8 4.75 17 H19.25 C18.1 15.8 17.25 14.4 17.25 12.5 V9.75 C17.25 6.5 15.3 4 12 4 Z M12 2.6 V4 M10.25 19.6 A1.9 1.9 0 0 0 13.75 19.6",
         quiet: "M19.5 14.2 A7.8 7.8 0 1 1 9.8 4.5 A6.2 6.2 0 0 0 19.5 14.2 Z",
         clear: "M4.5 7 H19.5 M9.5 7 V4.5 H14.5 V7 M6.5 7 L7.5 19.5 H16.5 L17.5 7",
-        close: "M7 7 L17 17 M17 7 L7 17", down: "M6 9.5 L12 15.5 L18 9.5", back: "M14.5 5 L8 12 L14.5 19",
+        close: "M7 7 L17 17 M17 7 L7 17", down: "M6 9.5 L12 15.5 L18 9.5",
         settings: "M4 7 H13 M19 7 H20 M4 17 H5 M11 17 H20 M19 7 A3 3 0 1 1 13 7 A3 3 0 1 1 19 7 M11 17 A3 3 0 1 1 5 17 A3 3 0 1 1 11 17"
     })
 
@@ -98,10 +96,10 @@ Item {
         id: card
         objectName: "card"
         x: root.width - 10 - width + (1 - root.shown) * (width + 30)
-        y: 6; width: root.width - 20; height: root.height - 16
+        y: 8; width: root.width - 20; height: root.height - 18
         radius: 26; border { width: 1; color: root.c.border }
         gradient: Gradient {
-            GradientStop { position: 0; color: Qt.tint(root.c.base, root.faded(root.c.accent, 0.13)) }
+            GradientStop { position: 0; color: Qt.tint(root.c.base, root.faded(root.c.accent, theme.light ? 0.035 : 0.13)) }
             GradientStop { position: 0.35; color: root.c.base }
         }
         MouseArea { anchors.fill: parent; onClicked: root.forceActiveFocus() }
@@ -148,10 +146,11 @@ Item {
                 Label { width: 300; horizontalAlignment: Text.AlignHCenter; wrapMode: Text.Wrap; dim: true; font.pixelSize: 13; text: inbox.message || root.t.nothing }
             }
 
+            Edges { flick: list }
             ListView {
                 id: list
                 objectName: "list"
-                anchors { left: parent.left; right: parent.right; top: top.bottom; topMargin: 8; bottom: parent.bottom; bottomMargin: 14; leftMargin: 14; rightMargin: 14 }
+                anchors { left: parent.left; right: parent.right; top: top.bottom; topMargin: 8; bottom: parent.bottom; bottomMargin: 14; leftMargin: 14; rightMargin: 1 }  // to the card's edge, so nothing coming in or sliding away is cut before it
                 clip: true; boundsBehavior: Flickable.StopAtBounds; cacheBuffer: 400
                 model: inbox.rows
                 add: Transition {
@@ -164,7 +163,10 @@ Item {
                     NumberAnimation { property: "y"; duration: 280; easing.type: Easing.OutCubic }
                     NumberAnimation { properties: "opacity,scale"; to: 1; duration: 160 }
                 }
-                move: Transition { NumberAnimation { property: "y"; duration: 280; easing.type: Easing.OutCubic } }
+                move: Transition {
+                    NumberAnimation { property: "y"; duration: 280; easing.type: Easing.OutCubic }
+                    NumberAnimation { properties: "opacity,scale"; to: 1; duration: 160 }  // one that was still coming in
+                }
 
                 delegate: Item {
                     id: row
@@ -174,13 +176,14 @@ Item {
                     readonly property bool group: model.kind === "group"
                     readonly property bool stacked: !group && model.count > 1  // the top card of a closed group
                     objectName: model.kind
-                    width: list.width; height: group ? 40 : note.height + (stacked ? 16 : 8)
+                    width: list.width - 13; height: group ? 40 : note.height + (stacked ? 16 : 8)
                     transform: Translate { x: root.late(Math.min(8, row.index) * 0.7 + 1.4) * 110 }  // one after another, from the right
+                    opacity: 1 - root.late(Math.min(8, row.index) * 0.7 + 1.4)
 
                     Item {  // --- the app's header ---
                         anchors.fill: parent; visible: row.group
-                        Image { id: appIcon; x: 6; y: 12; width: 20; height: 20; source: row.model.icon; sourceSize: Qt.size(64, 64); mipmap: true }
-                        Glyph { anchors.centerIn: appIcon; visible: appIcon.status !== Image.Ready; path: root.paths.bell; ink: root.c.accent }
+                        Crisp { id: appIcon; x: 6; y: 12; size: 20; source: row.model.icon }
+                        Glyph { anchors.centerIn: appIcon; visible: !appIcon.painted; path: root.paths.bell; ink: root.c.accent }
                         Label {
                             anchors { left: appIcon.right; leftMargin: 9; verticalCenter: appIcon.verticalCenter }
                             width: Math.min(implicitWidth, 220); elide: Text.ElideRight; text: row.model.name; dim: true; font.pixelSize: 13
@@ -295,7 +298,6 @@ Item {
             opacity: root.panel ? 1 : 0; visible: opacity > 0
             Behavior on opacity { NumberAnimation { duration: 160 } }
             onBack: { root.panel = ""; root.forceActiveFocus() }
-            backButton: Button { path: root.paths.back; onPressed: settingsPage.back() }
             SettingsGroup {
                 visible: system.hosted  // the bell and the other modules are there only inside a host
                 title: root.t.title

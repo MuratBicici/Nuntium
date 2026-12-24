@@ -21,6 +21,8 @@ def test_the_panel(tmp_path):
         sys.path.insert(0, sys.argv[1])
         from fake import FakeCenter, NoPictures, note
         from iumkit.theme import Theme
+        import iumkit.outside
+        iumkit.outside.OutsideClicks.start = lambda self: None  # it reads the real mouse: a click on the real screen would close this window
         from nuntium.main import Nuntium
 
         class Host:
@@ -49,7 +51,7 @@ def test_the_panel(tmp_path):
         result = {"groups": len(named("group")), "cards": len(named("noteCard")), "count": named("count")[0].childItems()[0].property("text")}
 
         click(named("groupToggle")[0])  # Discord opens
-        events(0.5)
+        events(1.0)
         result["open_cards"] = len(named("noteCard"))
         card = lambda key: next(c for c in named("noteCard") if c.parentItem().property("key") == key)
         click(card("note:2"), Qt.MouseButton.MiddleButton)  # the second Discord card slides away
