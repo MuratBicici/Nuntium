@@ -1,7 +1,7 @@
 {
   "id": "nuntium",
   "name": "Nuntium",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "engine": "0.3.4",
   "update": "MuratBicici/Nuntium",
   "needs": ["comtypes", "winrt.system", "winrt.windows.foundation", "winrt.windows.foundation.collections", "winrt.windows.applicationmodel", "winrt.windows.data.xml.dom", "winrt.windows.ui.notifications", "winrt.windows.ui.notifications.management"],

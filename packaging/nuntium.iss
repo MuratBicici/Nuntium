@@ -1,6 +1,6 @@
-; iscc /DVersion=0.2.1 packaging\nuntium.iss   (after PyInstaller)
+; iscc /DVersion=0.2.2 packaging\nuntium.iss   (after PyInstaller)
 #ifndef Version
-  #define Version "0.2.1"
+  #define Version "0.2.2"
 #endif
 
 [Setup]
