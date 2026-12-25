@@ -148,7 +148,10 @@ def test_what_is_said_when_reading_is_not_possible():
 
 def test_panel_along_the_right_edge():
     area, properties = place(QRect(0, 36, 1707, 1031))
-    assert area == QRect(1707 - 440, 36, 440, 1031) and properties == {}
+    assert area == QRect(1707 - 440, 36, 440, 1031) and properties == {"fromLeft": False}
+    bell = QRect(200, 4, 40, 28)
+    assert place(QRect(0, 36, 1707, 1031), bell) == (QRect(0, 36, 440, 1031), {"fromLeft": True})
+    assert place(QRect(0, 36, 1707, 1031), bell.translated(1200, 0))[1] == {"fromLeft": False}
 
 
 def test_every_text_exists_in_every_language():

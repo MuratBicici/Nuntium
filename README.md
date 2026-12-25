@@ -1,6 +1,6 @@
 # Nuntium
 
-The notifications of Windows in a panel along the right edge of the screen. Part of the ium family; runs on its own or inside Corium.
+The notifications of Windows in a panel along the right edge of the screen (the left one when its bell is on that side of Corium's bar). Part of the ium family; runs on its own or inside Corium.
 
 - The notifications in Windows' notification centre, newest first, grouped by app. A closed group shows its newest card with the rest stacked behind it.
 - A click hands the notification to its app, as Windows does, and takes it away. Slide a card aside or middle-click it to remove it;

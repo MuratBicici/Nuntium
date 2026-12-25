@@ -2,13 +2,15 @@ import QtQuick
 import QtQuick.Effects
 import Ium
 
-// Nuntium: the notifications of Windows, grouped by app, in a panel along the right edge.
+// Nuntium: the notifications of Windows, grouped by app, in a panel along the right edge, or the left one when the bell is on that side of the bar.
 Item {
     id: root
     readonly property var t: i18n.t
     readonly property var c: theme.colors
     property string panel: ""                 // "" or "settings"
     property bool active: false
+    property bool fromLeft: false             // at the left edge of the screen (main.py, `place`): everything comes from there
+    readonly property int side: fromLeft ? -1 : 1
     property real shown: 0
     property real arrival: 0
     property real now: Date.now() / 1000
@@ -70,6 +72,7 @@ Item {
     component Button: Rectangle {
         id: button
         property string path: ""
+        property string icon: ""              // one of the engine's, as in every other module
         property string text: ""
         property bool lit: false
         signal pressed()
@@ -81,21 +84,21 @@ Item {
         Behavior on scale { NumberAnimation { duration: 200; easing.type: Easing.OutBack } }
         Glyph { x: button.text ? 12 : (parent.width - width) / 2; anchors.verticalCenter: parent.verticalCenter; path: button.path; ink: button.lit ? root.c.base : root.c.text }
         Label { id: label; x: 38; anchors.verticalCenter: parent.verticalCenter; visible: button.text !== ""; text: button.text; font.pixelSize: 13; color: button.lit ? root.c.base : root.c.text }
-        MouseArea { id: mouse; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: button.pressed() }
+        Icon { id: sign; anchors { centerIn: parent; alignWhenCentered: false } visible: name !== ""; name: button.icon; size: 18; color: root.c.text }
+        MouseArea { id: mouse; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: button.pressed(); onContainsMouseChanged: if (button.icon) sign.turn(containsMouse) }
     }
     readonly property var paths: ({
         bell: "M12 4 C8.7 4 6.75 6.5 6.75 9.75 V12.5 C6.75 14.4 5.9 15.8 4.75 17 H19.25 C18.1 15.8 17.25 14.4 17.25 12.5 V9.75 C17.25 6.5 15.3 4 12 4 Z M12 2.6 V4 M10.25 19.6 A1.9 1.9 0 0 0 13.75 19.6",
         quiet: "M19.5 14.2 A7.8 7.8 0 1 1 9.8 4.5 A6.2 6.2 0 0 0 19.5 14.2 Z",
         clear: "M4.5 7 H19.5 M9.5 7 V4.5 H14.5 V7 M6.5 7 L7.5 19.5 H16.5 L17.5 7",
-        close: "M7 7 L17 17 M17 7 L7 17", down: "M6 9.5 L12 15.5 L18 9.5",
-        settings: "M4 7 H13 M19 7 H20 M4 17 H5 M11 17 H20 M19 7 A3 3 0 1 1 13 7 A3 3 0 1 1 19 7 M11 17 A3 3 0 1 1 5 17 A3 3 0 1 1 11 17"
+        close: "M7 7 L17 17 M17 7 L7 17", down: "M6 9.5 L12 15.5 L18 9.5"
     })
 
     MouseArea { anchors.fill: parent; onClicked: root.dismiss() }
     Rectangle {
         id: card
         objectName: "card"
-        x: root.width - 10 - width + (1 - root.shown) * (width + 30)
+        x: (root.fromLeft ? 10 : root.width - 10 - width) + (1 - root.shown) * (width + 30) * root.side
         y: 8; width: root.width - 20; height: root.height - 18
         radius: 26; border { width: 1; color: root.c.border }
         gradient: Gradient {
@@ -112,7 +115,7 @@ Item {
             Item {
                 id: top
                 x: 20; y: 16; width: parent.width - 36; height: 92
-                transform: Translate { x: root.late(0) * 110 }
+                transform: Translate { x: root.late(0) * 110 * root.side }
                 opacity: 1 - root.late(0)
                 Label { id: title; text: root.t.title; font { pixelSize: 25; weight: Font.Bold } }
                 Rectangle {
@@ -122,7 +125,7 @@ Item {
                     Behavior on scale { NumberAnimation { duration: 220; easing.type: Easing.OutBack } }
                     Label { id: countText; anchors.centerIn: parent; text: inbox.count; font.pixelSize: 12; color: root.c.accent }
                 }
-                Button { objectName: "settingsButton"; anchors { right: parent.right; verticalCenter: title.verticalCenter } path: root.paths.settings; onPressed: root.panel = "settings" }
+                Button { objectName: "settingsButton"; anchors { right: parent.right; verticalCenter: title.verticalCenter } icon: "settings"; onPressed: root.panel = "settings" }
                 Row {
                     y: 48; spacing: 8
                     Button { objectName: "quietButton"; path: inbox.quiet ? root.paths.quiet : root.paths.bell; text: root.t.quiet; lit: inbox.quiet; onPressed: inbox.setQuiet(!inbox.quiet) }
@@ -146,11 +149,12 @@ Item {
                 Label { width: 300; horizontalAlignment: Text.AlignHCenter; wrapMode: Text.Wrap; dim: true; font.pixelSize: 13; text: inbox.message || root.t.nothing }
             }
 
-            Edges { flick: list; width: list.width - 13 }  // as wide as the cards: at the card's edge it would stick out of the round corner
+            Edges { flick: list; x: list.x + list.inset; width: list.width - 13 }  // as wide as the cards: at the card's edge it would stick out of the round corner
             ListView {
                 id: list
                 objectName: "list"
-                anchors { left: parent.left; right: parent.right; top: top.bottom; topMargin: 8; bottom: parent.bottom; bottomMargin: 14; leftMargin: 14; rightMargin: 1 }  // to the card's edge, so nothing coming in or sliding away is cut before it
+                anchors { left: parent.left; right: parent.right; top: top.bottom; topMargin: 8; bottom: parent.bottom; bottomMargin: 14; leftMargin: root.fromLeft ? 1 : 14; rightMargin: root.fromLeft ? 14 : 1 }  // to the card's edge on the side of the screen's, so nothing coming in or sliding away is cut before it
+                readonly property real inset: root.fromLeft ? 13 : 0   // where the cards begin
                 clip: true; boundsBehavior: Flickable.StopAtBounds; cacheBuffer: 400
                 model: inbox.rows
                 add: Transition {
@@ -177,7 +181,7 @@ Item {
                     readonly property bool stacked: !group && model.count > 1  // the top card of a closed group
                     objectName: model.kind
                     width: list.width - 13; height: group ? 40 : note.height + (stacked ? 16 : 8)
-                    transform: Translate { x: root.late(Math.min(8, row.index) * 0.7 + 1.4) * 110 }  // one after another, from the right
+                    transform: Translate { x: list.inset + root.late(Math.min(8, row.index) * 0.7 + 1.4) * 110 * root.side }  // one after another
                     opacity: 1 - root.late(Math.min(8, row.index) * 0.7 + 1.4)
 
                     Item {  // --- the app's header ---
@@ -256,7 +260,7 @@ Item {
                             onCanceled: back.restart()
                             onClicked: e => {
                                 if (dragged) return
-                                if (e.button === Qt.MiddleButton) { away.side = 1; away.restart(); return }
+                                if (e.button === Qt.MiddleButton) { away.side = root.side; away.restart(); return }
                                 if (row.stacked) inbox.toggleGroup(row.model.app)
                                 else { inbox.open(row.model.key); root.dismiss() }
                             }

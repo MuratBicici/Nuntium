@@ -16,10 +16,11 @@ HERE = Path(__file__).resolve().parent
 WIDTH = 440
 
 
-def place(screen: QRect) -> tuple[QRect, dict]:
-    """Along the right edge of the free part of the screen, its whole height."""
+def place(screen: QRect, anchor: QRect | None = None) -> tuple[QRect, dict]:
+    """Along the right edge of the free part of the screen, its whole height; along the left one when the bar piece that opened it is in that half."""
     width = min(WIDTH, screen.width())
-    return QRect(screen.right() + 1 - width, screen.top(), width, screen.height()), {}
+    left = anchor is not None and anchor.center().x() < screen.center().x()
+    return QRect(screen.left() if left else screen.right() + 1 - width, screen.top(), width, screen.height()), {"fromLeft": left}
 
 
 class Nuntium(Module):
@@ -36,7 +37,7 @@ class Nuntium(Module):
     def area(self, command: str):
         point = self.anchor.center() if self.anchor is not None else QCursor.pos()
         screen = QGuiApplication.screenAt(point) or QGuiApplication.primaryScreen()
-        return place(screen.availableGeometry())
+        return place(screen.availableGeometry(), self.anchor)
 
     def opened(self) -> None:
         self.inbox.set_open(True)
